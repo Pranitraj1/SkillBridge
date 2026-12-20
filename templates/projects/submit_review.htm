@@ -1,0 +1,62 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Review Student | SkillBridge{% endblock %}
+
+{% block content %}
+
+<div class="review-page">
+
+    <div class="review-form-card">
+
+        <div class="review-icon">⭐</div>
+
+        <span class="review-eyebrow">SHARE YOUR EXPERIENCE</span>
+
+        <h1>Review your teammate</h1>
+
+        <p class="review-intro">
+            Share honest feedback about your collaboration experience.
+        </p>
+
+        <div class="review-person">
+            <div class="review-avatar">
+                {{ reviewee.username|first|upper }}
+            </div>
+
+            <div>
+                <strong>{{ reviewee.username }}</strong>
+                <p>Project: {{ project.title }}</p>
+            </div>
+        </div>
+
+        <form method="POST" class="review-form">
+            {% csrf_token %}
+
+            <label for="{{ form.rating.id_for_label }}">
+                Your Rating
+            </label>
+
+            {{ form.rating }}
+
+            <label for="{{ form.feedback.id_for_label }}">
+                Your Feedback
+            </label>
+
+            {{ form.feedback }}
+
+            <button type="submit" class="review-submit-btn">
+                Submit Review →
+            </button>
+
+            <a href="{% url 'project_detail' project.id %}"
+               class="review-cancel">
+                Cancel
+            </a>
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

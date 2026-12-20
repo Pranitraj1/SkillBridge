@@ -1,0 +1,205 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Discover Projects | SkillBridge{% endblock %}
+
+{% block content %}
+
+<div class="discover-container">
+
+    <section class="discover-hero">
+        <span class="discover-tag">SKILLBRIDGE COMMUNITY</span>
+
+        <h1>Discover Your Next <span>Big Project.</span></h1>
+
+        <p>
+            Find exciting projects, connect with talented students
+            and build something extraordinary together.
+        </p>
+
+        <form method="GET" class="discover-search">
+            <input
+                type="text"
+                name="q"
+                value="{{ search_query }}"
+                placeholder="Search projects, technologies, ideas..."
+            >
+
+            <button type="submit">Search Projects</button>
+        </form>
+    </section>
+
+    <div class="discover-layout">
+
+        <!-- FILTER SIDEBAR -->
+
+        <aside class="filter-sidebar">
+
+            <h2>Filters</h2>
+
+            <form method="GET">
+
+                <input
+                    type="hidden"
+                    name="q"
+                    value="{{ search_query }}"
+                >
+
+                <div class="filter-group">
+                    <label>Category</label>
+
+                    <select name="category">
+                        <option value="">All Categories</option>
+
+                        {% for category in categories %}
+                            <option value="{{ category }}"
+                                {% if selected_category == category %}selected{% endif %}>
+                                {{ category }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Required Skills</label>
+
+                    <input
+                        type="text"
+                        name="skill"
+                        value="{{ selected_skill }}"
+                        placeholder="Example: Python"
+                    >
+                </div>
+
+                <div class="filter-group">
+                    <label>Project Status</label>
+
+                    <select name="status">
+                        <option value="">All Statuses</option>
+
+                        <option value="OPEN"
+                            {% if selected_status == 'OPEN' %}selected{% endif %}>
+                            Open for Members
+                        </option>
+
+                        <option value="IN_PROGRESS"
+                            {% if selected_status == 'IN_PROGRESS' %}selected{% endif %}>
+                            In Progress
+                        </option>
+
+                        <option value="COMPLETED"
+                            {% if selected_status == 'COMPLETED' %}selected{% endif %}>
+                            Completed
+                        </option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Sort Projects</label>
+
+                    <select name="sort">
+                        <option value="newest"
+                            {% if sort_by == 'newest' %}selected{% endif %}>
+                            Newest First
+                        </option>
+
+                        <option value="oldest"
+                            {% if sort_by == 'oldest' %}selected{% endif %}>
+                            Oldest First
+                        </option>
+
+                        <option value="title"
+                            {% if sort_by == 'title' %}selected{% endif %}>
+                            Project Name
+                        </option>
+                    </select>
+                </div>
+
+                <button type="submit" class="filter-button">
+                    Apply Filters
+                </button>
+
+                <a href="{% url 'discover_projects' %}"
+                   class="clear-filter">
+                    Clear All Filters
+                </a>
+
+            </form>
+
+        </aside>
+
+        <!-- PROJECT RESULTS -->
+
+        <section class="discover-results">
+
+            <div class="results-heading">
+                <div>
+                    <h2>Explore Projects</h2>
+                    <p>Find your next collaboration opportunity.</p>
+                </div>
+
+                <a href="{% url 'create_project' %}" class="create-project-btn">
+                    + Create Project
+                </a>
+            </div>
+
+            <div class="project-grid">
+
+                {% for project in projects %}
+
+                    <article class="discover-card">
+
+                        <div class="card-top">
+                            <span class="category-label">
+                                {{ project.category }}
+                            </span>
+
+                            <span class="project-status">
+                                {{ project.get_status_display }}
+                            </span>
+                        </div>
+
+                        <h3>{{ project.title }}</h3>
+
+                        <p class="project-description">
+                            {{ project.description|truncatewords:22 }}
+                        </p>
+
+                        <div class="required-skills">
+                            <strong>Required Skills</strong>
+                            <p>{{ project.required_skills }}</p>
+                        </div>
+
+                        <div class="project-card-info">
+                            <span>By {{ project.user.username }}</span>
+                            <span>Team: {{ project.members.count|add:1 }}/{{ project.team_size }}</span>
+                        </div>
+
+                        <a href="{% url 'project_detail' project.id %}"
+                           class="view-project-btn">
+                            View Project →
+                        </a>
+
+                    </article>
+
+                {% empty %}
+
+                    <div class="no-projects">
+                        <h2>No projects found</h2>
+                        <p>Try changing your search or filters.</p>
+                        <a href="{% url 'discover_projects' %}">
+                            View All Projects
+                        </a>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}

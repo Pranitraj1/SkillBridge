@@ -1,0 +1,32 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Edit Skill | SkillBridge{% endblock %}
+
+{% block content %}
+
+<div class="skill-form-container">
+
+    <h1>Edit Your Skill</h1>
+
+    <p>Update the information in your skill listing.</p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="skill-primary-btn">
+            Update Skill
+        </button>
+
+        <a href="{% url 'skill_list' %}" class="cancel-btn">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

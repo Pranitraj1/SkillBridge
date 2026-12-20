@@ -1,0 +1,94 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Reviews | SkillBridge{% endblock %}
+
+{% block content %}
+
+<div class="reviews-page">
+
+    <section class="reviews-hero">
+        <span>YOUR COLLABORATION REPUTATION</span>
+        <h1>Reviews & Ratings</h1>
+        <p>See what other students say about working with you.</p>
+
+        <div class="rating-summary">
+            <div>
+                <strong>{{ average_rating|default:"—" }}</strong>
+                <span>Average Rating</span>
+            </div>
+
+            <div>
+                <strong>{{ review_count }}</strong>
+                <span>Total Reviews</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="reviews-heading">
+        <h2>Feedback received</h2>
+        <p>Your collaboration experiences</p>
+    </div>
+
+    {% if reviews %}
+
+        <div class="reviews-grid">
+
+            {% for review in reviews %}
+
+                <article class="received-review-card">
+
+                    <div class="review-card-top">
+                        <div class="reviewer-info">
+
+                            <div class="review-avatar">
+                                {{ review.reviewer.username|first|upper }}
+                            </div>
+
+                            <div>
+                                <strong>{{ review.reviewer.username }}</strong>
+                                <p>{{ review.created_at|date:"M d, Y" }}</p>
+                            </div>
+                        </div>
+
+                        <div class="review-stars">
+                            {% for star in "12345" %}
+                                {% if forloop.counter <= review.rating %}
+                                    <span>★</span>
+                                {% else %}
+                                    <span class="empty-star">☆</span>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <p class="review-project">
+                        Project: {{ review.project.title }}
+                    </p>
+
+                    <p class="review-feedback">
+                        "{{ review.feedback }}"
+                    </p>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="no-reviews">
+            <div>⭐</div>
+            <h2>No reviews yet</h2>
+            <p>
+                Your collaboration reviews will appear here
+                once other students share their feedback.
+            </p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

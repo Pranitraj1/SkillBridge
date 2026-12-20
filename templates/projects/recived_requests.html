@@ -1,0 +1,87 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Collaboration Requests | SkillBridge{% endblock %}
+
+{% block content %}
+
+<div class="projects-page">
+
+    <div class="projects-header">
+        <div>
+            <h1>Collaboration Requests</h1>
+            <p>Manage students who want to join your projects.</p>
+        </div>
+    </div>
+
+    <div class="projects-grid">
+
+        {% for item in collaboration_requests %}
+
+            <div class="project-card">
+
+                <div class="project-card-top">
+
+                    <span class="project-status">
+                        {{ item.get_status_display }}
+                    </span>
+
+                    <span class="project-team-size">
+                        {{ item.created_at|date:"d M Y" }}
+                    </span>
+
+                </div>
+
+                <h2>{{ item.project.title }}</h2>
+
+                <p>
+                    <strong>Student:</strong>
+                    {{ item.requester.username }}
+                </p>
+
+                <h3>Why they want to join</h3>
+
+                <p class="project-description">
+                    {{ item.message }}
+                </p>
+
+                {% if item.status == 'PENDING' %}
+
+                    <div class="project-card-actions">
+
+                        <form method="POST"
+                              action="{% url 'update_request_status' item.id 'ACCEPTED' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="accept-btn">
+                                Accept
+                            </button>
+                        </form>
+
+                        <form method="POST"
+                              action="{% url 'update_request_status' item.id 'REJECTED' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="reject-btn">
+                                Reject
+                            </button>
+                        </form>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        {% empty %}
+
+            <div class="no-projects">
+                <h2>No Collaboration Requests Yet</h2>
+                <p>Requests from interested students will appear here.</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

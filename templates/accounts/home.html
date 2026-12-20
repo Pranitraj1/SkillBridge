@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Home | SkillBridge
+{% endblock %}
+
+{% block content %}
+
+<h1>Welcome to SkillBridge!</h1>
+
+<h2>Campus Skill Exchange Platform</h2>
+
+<p>
+    Learn new skills, share your knowledge,
+    and collaborate with other students.
+</p>
+
+<h3>Student Information</h3>
+
+<p>Name: {{ student_name }}</p>
+<p>Course: {{ course }}</p>
+<p>Year: {{ year }}</p>
+<p>Total Students: {{ total_students }}</p>
+<p>College: {{ college_name }}</p>
+
+{% endblock %}
+

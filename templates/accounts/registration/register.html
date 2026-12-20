@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Student Registration | SkillBridge
+{% endblock %}
+
+{% block content %}
+
+<div class="register-container">
+
+    <h1>Create Your SkillBridge Account</h1>
+
+    <p>Join our campus skill exchange community.</p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Create Account</button>
+
+    </form>
+
+    <p>
+        Already have an account?
+        <a href="{% url 'login' %}">Login here</a>
+    </p>
+
+</div>
+
+{% endblock %}

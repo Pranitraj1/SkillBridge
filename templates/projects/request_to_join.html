@@ -1,0 +1,38 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Request to Join | SkillBridge{% endblock %}
+
+{% block content %}
+
+<div class="project-form-container">
+
+    <h1>Request to Join Project</h1>
+
+    <h3>{{ project.title }}</h3>
+
+    <p>
+        Tell the project owner why you want to join
+        and what skills you can contribute.
+    </p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="project-primary-btn">
+            Send Collaboration Request
+        </button>
+
+        <a href="{% url 'project_detail' project.id %}" class="cancel-btn">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}
+

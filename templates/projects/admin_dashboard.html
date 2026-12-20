@@ -1,0 +1,239 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="admin-dashboard">
+
+    <section class="admin-hero">
+        <div>
+            <span class="admin-eyebrow">PLATFORM MANAGEMENT</span>
+            <h1>Admin Analytics Dashboard</h1>
+            <p>Monitor platform activity, student engagement and collaboration.</p>
+        </div>
+        <div class="admin-hero-icon">📊</div>
+    </section>
+
+    <section class="admin-section">
+        <div class="admin-section-heading">
+            <h2>Platform Overview</h2>
+            <p>Key platform statistics</p>
+        </div>
+
+        <div class="admin-stats-grid">
+            <div class="admin-stat-card">
+                <div class="admin-stat-icon">👥</div>
+                <h3>Total Students</h3>
+                <div class="admin-stat-unit">{{ total_users }}</div>
+            </div>
+
+            <div class="admin-stat-card">
+                <div class="admin-stat-icon">🚀</div>
+                <h3>Total Projects</h3>
+                <div class="admin-stat-unit">{{ total_projects }}</div>
+            </div>
+
+            <div class="admin-stat-card">
+                <div class="admin-stat-icon">💡</div>
+                <h3>Total Skills</h3>
+                <div class="admin-stat-unit">{{ total_skills }}</div>
+            </div>
+
+            <div class="admin-stat-card">
+                <div class="admin-stat-icon">🤝</div>
+                <h3>Collaboration Requests</h3>
+                <div class="admin-stat-unit">{{ total_requests }}</div>
+            </div>
+
+            <div class="admin-stat-card">
+                <div class="admin-stat-icon">⭐</div>
+                <h3>Total Reviews</h3>
+                <div class="admin-stat-unit">{{ total_reviews }}</div>
+            </div>
+
+            <div class="admin-stat-card">
+                <div class="admin-stat-icon">💬</div>
+                <h3>Total Messages</h3>
+                <div class="admin-stat-unit">{{ total_messages }}</div>
+            </div>
+
+            <div class="admin-stat-card">
+                <div class="admin-stat-icon">🔖</div>
+                <h3>Saved Projects</h3>
+                <div class="admin-stat-unit">{{ total_bookmarks }}</div>
+            </div>
+
+            <div class="admin-stat-card">
+                <div class="admin-stat-icon">🔔</div>
+                <h3>Notifications</h3>
+                <div class="admin-stat-unit">{{ total_notifications }}</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="admin-section">
+        <div class="admin-section-heading">
+            <h2>Platform Analytics</h2>
+            <p>Project and collaboration status breakdown</p>
+        </div>
+
+        <div class="admin-charts-grid">
+
+            <div class="admin-panel">
+                <div class="admin-panel-heading">
+                    <h3>Project Status</h3>
+                    <span>{{ total_projects }} Projects</span>
+                </div>
+
+                {% for item in project_status_data %}
+                <div class="admin-bar-item">
+                    <div class="admin-activity-info">
+                        <span>{{ item.label }}</span>
+                        <strong>{{ item.count }}</strong>
+                    </div>
+                    <div class="admin-bar-track">
+                        <div class="admin-bar-fill project-bar"
+                             style="width: {{ item.percentage }}%;">
+                        </div>
+                    </div>
+                    <small>{{ item.percentage }}%</small>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="admin-panel">
+                <div class="admin-panel-heading">
+                    <h3>Collaboration Requests</h3>
+                    <span>{{ total_requests }} Requests</span>
+                </div>
+
+                {% for item in request_status_data %}
+                <div class="admin-bar-item">
+                    <div class="admin-activity-info">
+                        <span>{{ item.label }}</span>
+                        <strong>{{ item.count }}</strong>
+                    </div>
+                    <div class="admin-bar-track">
+                        <div class="admin-bar-fill request-bar"
+                             style="width: {{ item.percentage }}%;">
+                        </div>
+                    </div>
+                    <small>{{ item.percentage }}%</small>
+                </div>
+                {% endfor %}
+            </div>
+
+        </div>
+    </section>
+
+    <section class="admin-section">
+        <div class="admin-section-heading">
+            <h2>Additional Statistics</h2>
+            <p>Skills, ratings and platform engagement</p>
+        </div>
+
+        <div class="admin-breakdown-grid">
+            <div class="admin-breakdown-card">
+                <h3>Skills Breakdown</h3>
+                <p>Offered Skills: <strong>{{ offered_skills }}</strong></p>
+                <p>Requested Skills: <strong>{{ requested_skills }}</strong></p>
+                <p>Total Skills: <strong>{{ total_skills }}</strong></p>
+            </div>
+
+            <div class="admin-breakdown-card">
+                <h3>Project Ratings</h3>
+                <p>Average Rating:
+                    <strong>{{ average_rating|floatformat:1 }} / 5</strong>
+                </p>
+                <p>Total Reviews: <strong>{{ total_reviews }}</strong></p>
+            </div>
+
+            <div class="admin-breakdown-card">
+                <h3>Project Status</h3>
+                <p>Open: <strong>{{ open_projects }}</strong></p>
+                <p>In Progress: <strong>{{ in_progress_projects }}</strong></p>
+                <p>Completed: <strong>{{ completed_projects }}</strong></p>
+            </div>
+
+            <div class="admin-breakdown-card">
+                <h3>Request Status</h3>
+                <p>Pending: <strong>{{ pending_requests }}</strong></p>
+                <p>Accepted: <strong>{{ accepted_requests }}</strong></p>
+                <p>Rejected: <strong>{{ rejected_requests }}</strong></p>
+            </div>
+        </div>
+    </section>
+
+    <section class="admin-section">
+        <div class="admin-tables-grid">
+
+            <div class="admin-panel">
+                <div class="admin-panel-heading">
+                    <h3>Recent Students</h3>
+                </div>
+
+                {% for student in recent_users %}
+                <div class="admin-activity-row">
+                    <div class="admin-avatar">
+                        {{ student.username|first|upper }}
+                    </div>
+                    <div class="admin-activity-info">
+                        <strong>{{ student.username }}</strong>
+                        <small>{{ student.email|default:"No email provided" }}</small>
+                    </div>
+                    <span class="admin-activity-date">
+                        {{ student.date_joined|date:"d M Y" }}
+                    </span>
+                </div>
+                {% empty %}
+                <p class="admin-empty">No students registered yet.</p>
+                {% endfor %}
+            </div>
+
+            <div class="admin-panel">
+                <div class="admin-panel-heading">
+                    <h3>Recent Projects</h3>
+                </div>
+
+                {% for project in recent_projects %}
+                <div class="admin-activity-row">
+                    <div class="admin-avatar project-avatar">🚀</div>
+                    <div class="admin-activity-info">
+                        <strong>{{ project.title }}</strong>
+                        <small>By {{ project.user.username }}</small>
+                    </div>
+                    <span class="admin-status-tag">
+                        {{ project.get_status_display }}
+                    </span>
+                </div>
+                {% empty %}
+                <p class="admin-empty">No projects created yet.</p>
+                {% endfor %}
+            </div>
+
+            <div class="admin-panel">
+                <div class="admin-panel-heading">
+                    <h3>Recent Collaboration Requests</h3>
+                </div>
+
+                {% for item in recent_requests %}
+                <div class="admin-activity-row">
+                    <div class="admin-avatar request-avatar">🤝</div>
+                    <div class="admin-activity-info">
+                        <strong>{{ item.requester.username }}</strong>
+                        <small>{{ item.project.title }}</small>
+                    </div>
+                    <span class="admin-status-tag">
+                        {{ item.get_status_display }}
+                    </span>
+                </div>
+                {% empty %}
+                <p class="admin-empty">No collaboration requests yet.</p>
+                {% endfor %}
+            </div>
+
+        </div>
+    </section>
+
+</div>
+{% endblock %}

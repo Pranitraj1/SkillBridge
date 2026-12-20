@@ -1,0 +1,130 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#635bdb">
+    <meta name="description" content="SkillBridge - Connect, collaborate and grow your skills with students.">
+
+    <title>{% block title %}SkillBridge | Campus Collaboration{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script src="{% static 'js/script.js' %}" defer></script>
+</head>
+
+<body>
+
+    <!-- Main Navigation -->
+    <header class="site-header">
+        <nav class="navbar">
+
+            <a href="{% url 'home' %}" class="brand">
+                <span class="brand-icon">S</span>
+                <span class="brand-name">SkillBridge</span>
+            </a>
+
+            <div class="nav-links">
+
+                <a href="{% url 'home' %}" class="nav-link">
+                    Home
+                </a>
+
+                <a href="{% url 'skill_list' %}" class="nav-link">
+                    Explore Skills
+                </a>
+
+                <a href="{% url 'discover_projects' %}" class="nav-link">
+                    Projects
+                </a>
+
+                {% if user.is_authenticated %}
+
+                    <a href="{% url 'student_dashboard' %}" class="nav-link">
+                        Dashboard
+                    </a>
+
+                    <a href="{% url 'received_requests' %}" class="nav-link">
+                        Requests
+                    </a>
+
+                    <a href="{% url 'smart_matches' %}" class="nav-link">
+                        Smart Matches
+                    </a>
+
+                    <a href="{% url 'notification_list' %}" class="nav-link">
+                        Notifications
+                    </a>
+
+                    <a href="{% url 'message_inbox' %}" class="nav-link">
+                        Messages
+                    </a>
+
+                    <a href="{% url 'received_reviews' %}" class="nav-link">
+                        Reviews
+                    </a>
+
+                    {% if user.is_staff %}
+                        <a href="{% url 'admin_dashboard' %}" class="nav-link admin-nav-link">
+                            Admin
+                        </a>
+                    {% endif %}
+
+                    <a href="{% url 'profile' %}" class="nav-link profile-nav-link">
+                        My Profile
+                    </a>
+
+                    <form method="POST" action="{% url 'logout' %}" class="nav-logout-form">
+                        {% csrf_token %}
+                        <button type="submit" class="nav-logout-btn">
+                            Logout
+                        </button>
+                    </form>
+
+                {% else %}
+
+                    <a href="{% url 'login' %}" class="nav-link">
+                        Login
+                    </a>
+
+                    <a href="{% url 'register' %}" class="nav-register-btn">
+                        Get Started
+                    </a>
+
+                {% endif %}
+
+            </div>
+        </nav>
+    </header>
+
+    <!-- Page Content -->
+    <main class="site-main">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-content">
+
+            <div class="footer-brand">
+                <span class="brand-icon">S</span>
+                <span class="brand-name">SkillBridge</span>
+            </div>
+
+            <p>
+                Learn together. Build together. Grow together.
+            </p>
+
+            <div class="footer-bottom">
+                <span>© 2026 SkillBridge. All Rights Reserved.</span>
+                <span>Built for student collaboration.</span>
+            </div>
+
+        </div>
+    </footer>
+
+</body>
+</html>

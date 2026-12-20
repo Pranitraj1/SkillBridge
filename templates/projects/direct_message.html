@@ -1,0 +1,86 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Chat with {{ other_user.username }} | SkillBridge{% endblock %}
+
+{% block content %}
+
+<div class="chat-container">
+
+    <div class="chat-header">
+
+        <a href="{% url 'message_inbox' %}" class="back-to-inbox">
+            ←
+        </a>
+
+        <div class="chat-avatar">
+            {{ other_user.username|first|upper }}
+        </div>
+
+        <div>
+            <h2>{{ other_user.username }}</h2>
+            <p>SkillBridge Student</p>
+        </div>
+
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+
+        {% for message in chat_messages %}
+
+            <div class="message-row
+                {% if message.sender == request.user %}
+                    sent-message
+                {% else %}
+                    received-message
+                {% endif %}">
+
+                <div class="message-bubble">
+
+                    <p>{{ message.content }}</p>
+
+                    <small>
+                        {{ message.created_at|date:"d M, h:i A" }}
+                    </small>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="chat-empty">
+                <h3>Start a conversation!</h3>
+                <p>Say hello and begin collaborating.</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <form method="POST" class="chat-input-form">
+        {% csrf_token %}
+
+        <input
+            type="text"
+            name="content"
+            placeholder="Write your message..."
+            maxlength="2000"
+            required
+            autocomplete="off"
+        >
+
+        <button type="submit">Send ↑</button>
+    </form>
+
+</div>
+
+<script>
+    const chatMessages = document.getElementById('chatMessages');
+
+    if (chatMessages) {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+</script>
+
+{% endblock %}

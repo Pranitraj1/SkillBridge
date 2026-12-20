@@ -1,0 +1,32 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Create Project | SkillBridge{% endblock %}
+
+{% block content %}
+
+<div class="project-form-container">
+
+    <h1>Create Your Project</h1>
+
+    <p>Share your idea and find students who want to collaborate with you.</p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="project-primary-btn">
+            Publish Project
+        </button>
+
+        <a href="{% url 'project_list' %}" class="cancel-btn">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

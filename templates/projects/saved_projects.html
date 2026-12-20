@@ -1,0 +1,102 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Saved Projects | SkillBridge{% endblock %}
+
+{% block content %}
+
+<section class="saved-page">
+
+    <div class="saved-hero">
+        <div>
+            <span class="saved-eyebrow">YOUR PERSONAL COLLECTION</span>
+            <h1>Saved Projects <span>✦</span></h1>
+            <p>
+                Keep track of exciting opportunities and projects
+                you want to explore.
+            </p>
+        </div>
+
+        <div class="saved-hero-icon">🔖</div>
+    </div>
+
+    <div class="saved-toolbar">
+        <div>
+            <h2>Your collection</h2>
+            <p>{{ bookmarks|length }} project{{ bookmarks|length|pluralize }} saved</p>
+        </div>
+
+        <a href="{% url 'discover_projects' %}" class="explore-link">
+            Explore Projects ↗
+        </a>
+    </div>
+
+    {% if bookmarks %}
+
+        <div class="saved-grid">
+
+            {% for bookmark in bookmarks %}
+                <article class="saved-card">
+
+                    <div class="saved-card-top">
+                        <span class="saved-category">
+                            {{ bookmark.project.category }}
+                        </span>
+
+                        <form method="POST"
+                              action="{% url 'toggle_project_bookmark' bookmark.project.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next"
+                                   value="{% url 'saved_projects' %}">
+                            <button type="submit"
+                                    class="bookmark-remove"
+                                    title="Remove bookmark">
+                                🔖
+                            </button>
+                        </form>
+                    </div>
+
+                    <h3>{{ bookmark.project.title }}</h3>
+
+                    <p class="saved-description">
+                        {{ bookmark.project.description|truncatewords:22 }}
+                    </p>
+
+                    <div class="saved-skills">
+                        {{ bookmark.project.required_skills }}
+                    </div>
+
+                    <div class="saved-card-footer">
+                        <span>
+                            By {{ bookmark.project.user.username }}
+                        </span>
+
+                        <a href="{% url 'project_detail' bookmark.project.id %}">
+                            View Project →
+                        </a>
+                    </div>
+
+                </article>
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="saved-empty">
+            <div class="empty-bookmark">🔖</div>
+            <h2>Your collection is waiting</h2>
+            <p>
+                You haven't saved any projects yet.
+                Explore projects and bookmark the ones that interest you.
+            </p>
+            <a href="{% url 'discover_projects' %}">
+                Discover Projects →
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

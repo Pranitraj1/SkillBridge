@@ -1,0 +1,73 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Messages | SkillBridge{% endblock %}
+
+{% block content %}
+
+<div class="messaging-container">
+
+    <div class="messaging-heading">
+        <div>
+            <span class="messaging-label">STAY CONNECTED</span>
+            <h1>Your Messages</h1>
+            <p>Connect, collaborate and build great things together.</p>
+        </div>
+    </div>
+
+    <div class="inbox-panel">
+
+        {% for conversation in conversations %}
+
+            <a class="conversation-item"
+               href="{% url 'direct_message' conversation.other_user.id %}">
+
+                <div class="conversation-avatar">
+                    {{ conversation.other_user.username|first|upper }}
+                </div>
+
+                <div class="conversation-details">
+
+                    <div class="conversation-top">
+                        <h3>{{ conversation.other_user.username }}</h3>
+
+                        {% if conversation.unread_count %}
+                            <span class="unread-count">
+                                {{ conversation.unread_count }}
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <p>
+                        {% if conversation.last_message.sender == request.user %}
+                            You:
+                        {% endif %}
+                        {{ conversation.last_message.content|truncatechars:65 }}
+                    </p>
+
+                    <small>
+                        {{ conversation.last_message.created_at|date:"d M Y, h:i A" }}
+                    </small>
+
+                </div>
+
+            </a>
+
+        {% empty %}
+
+            <div class="empty-inbox">
+                <div class="empty-inbox-icon">✉</div>
+                <h2>No conversations yet</h2>
+                <p>Visit a project and message its owner to start connecting.</p>
+                <a href="{% url 'discover_projects' %}">
+                    Discover Projects
+                </a>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

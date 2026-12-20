@@ -1,0 +1,129 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="portfolio-page">
+
+    <section class="portfolio-hero">
+        <div class="portfolio-avatar">
+            {% if student_profile and student_profile.profile_picture %}
+                <img src="{{ student_profile.profile_picture.url }}" alt="{{ student.username }}">
+            {% else %}
+                <span>{{ student.username|first|upper }}</span>
+            {% endif %}
+        </div>
+
+        <div class="portfolio-intro">
+            <span class="portfolio-label">STUDENT PORTFOLIO</span>
+            <h1>
+                {% if student_profile and student_profile.full_name %}
+                    {{ student_profile.full_name }}
+                {% else %}
+                    {{ student.username }}
+                {% endif %}
+            </h1>
+
+            <p class="portfolio-username">@{{ student.username }}</p>
+
+            {% if student_profile %}
+                <p>
+                    {{ student_profile.department }}
+                    {% if student_profile.college %} · {{ student_profile.college }}{% endif %}
+                    {% if student_profile.year %} · Year {{ student_profile.year }}{% endif %}
+                </p>
+                <p>{{ student_profile.bio|default:"This student has not added a bio yet." }}</p>
+            {% endif %}
+
+            <div class="portfolio-socials">
+                {% if student_profile.linkedin %}
+                    <a href="{{ student_profile.linkedin }}" target="_blank" rel="noopener">LinkedIn ↗</a>
+                {% endif %}
+                {% if student_profile.github %}
+                    <a href="{{ student_profile.github }}" target="_blank" rel="noopener">GitHub ↗</a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <section class="portfolio-stats">
+        <div class="portfolio-stat">
+            <strong>{{ created_projects.count }}</strong>
+            <span>Projects Created</span>
+        </div>
+        <div class="portfolio-stat">
+            <strong>{{ joined_projects.count }}</strong>
+            <span>Projects Joined</span>
+        </div>
+        <div class="portfolio-stat">
+            <strong>{{ student_skills.count }}</strong>
+            <span>Skills</span>
+        </div>
+        <div class="portfolio-stat">
+            <strong>{{ average_rating|default:"—" }}</strong>
+            <span>Average Rating ({{ review_count }} reviews)</span>
+        </div>
+    </section>
+
+    <section class="portfolio-section">
+        <h2>Skills & Expertise</h2>
+        <div class="portfolio-skills">
+            {% for skill in student_skills %}
+                <div class="portfolio-skill">
+                    <strong>{{ skill.title }}</strong>
+                    <span>{{ skill.get_level_display }}</span>
+                </div>
+            {% empty %}
+                <p>No skills added yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="portfolio-section">
+        <h2>Projects Created</h2>
+        <div class="portfolio-projects">
+            {% for project in created_projects %}
+                <a class="portfolio-project-card" href="{% url 'project_detail' project.id %}">
+                    <h3>{{ project.title }}</h3>
+                    <p>{{ project.description|truncatewords:25 }}</p>
+                    <span>{{ project.category }} · {{ project.get_status_display }}</span>
+                </a>
+            {% empty %}
+                <p>No projects created yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="portfolio-section">
+        <h2>Collaboration Experience</h2>
+        <div class="portfolio-projects">
+            {% for project in joined_projects %}
+                <a class="portfolio-project-card" href="{% url 'project_detail' project.id %}">
+                    <h3>{{ project.title }}</h3>
+                    <p>{{ project.description|truncatewords:25 }}</p>
+                    <span>{{ project.category }}</span>
+                </a>
+            {% empty %}
+                <p>No collaborative projects yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="portfolio-section">
+        <h2>Reviews & Feedback</h2>
+        {% for review in reviews %}
+            <div class="portfolio-review">
+                <div>
+                    <strong>{{ review.reviewer.username }}</strong>
+                    <span class="review-stars">{{ review.rating }} / 5 ★</span>
+                </div>
+                <p>{{ review.feedback }}</p>
+                <small>Project: {{ review.project.title }} · {{ review.created_at|date:"M d, Y" }}</small>
+            </div>
+        {% empty %}
+            <p>No reviews received yet.</p>
+        {% endfor %}
+    </section>
+
+</div>
+{% endblock %}

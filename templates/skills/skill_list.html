@@ -1,0 +1,141 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Explore Skills | SkillBridge{% endblock %}
+
+{% block content %}
+
+<div class="skills-page">
+
+    <div class="skills-header">
+        <div>
+            <h1>Explore Skills</h1>
+            <p>Share your knowledge. Learn something new. Grow together.</p>
+        </div>
+
+        {% if user.is_authenticated %}
+        <a href="{% url 'add_skill' %}" class="skill-primary-btn">
+            + Add a Skill
+        </a>
+        {% else %}
+        <a href="{% url 'login' %}" class="skill-primary-btn">
+            Login to Add a Skill
+        </a>
+        {% endif %}
+    </div>
+
+    <form method="GET" class="skill-filter-form">
+
+        <input
+            type="text"
+            name="search"
+            placeholder="Search skills..."
+            value="{{ search_query|default:'' }}"
+        >
+
+        <select name="type">
+            <option value="">All Skills</option>
+
+            <option value="OFFER"
+                {% if selected_type == 'OFFER' %}selected{% endif %}>
+                Offered Skills
+            </option>
+
+            <option value="REQUEST"
+                {% if selected_type == 'REQUEST' %}selected{% endif %}>
+                Requested Skills
+            </option>
+        </select>
+
+        <button type="submit">Search</button>
+
+        <a href="{% url 'skill_list' %}" class="clear-filter">
+            Clear
+        </a>
+
+    </form>
+
+    <div class="skills-grid">
+
+        {% for skill in skills %}
+
+        <div class="skill-card">
+
+            <div class="skill-card-top">
+
+                {% if skill.skill_type == 'OFFER' %}
+                    <span class="skill-badge offer-badge">
+                        Offering
+                    </span>
+                {% else %}
+                    <span class="skill-badge request-badge">
+                        Looking For
+                    </span>
+                {% endif %}
+
+                <span class="skill-level">
+                    {{ skill.get_level_display }}
+                </span>
+
+            </div>
+
+            <h2>{{ skill.title }}</h2>
+
+            <p class="skill-category">
+                {{ skill.category }}
+            </p>
+
+            <p class="skill-description">
+                {{ skill.description|truncatewords:25 }}
+            </p>
+
+            <div class="skill-card-footer">
+
+                <span>
+                    By {{ skill.user.username }}
+                </span>
+
+                <span>
+                    {{ skill.created_at|date:"d M Y" }}
+                </span>
+
+            </div>
+
+            {% if user == skill.user %}
+
+            <div class="skill-actions">
+
+                <a href="{% url 'edit_skill' skill.id %}">
+                    Edit
+                </a>
+
+                <form method="POST"
+                      action="{% url 'delete_skill' skill.id %}"
+                      onsubmit="return confirm('Are you sure you want to delete this skill?');">
+
+                    {% csrf_token %}
+
+                    <button type="submit">Delete</button>
+
+                </form>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        {% empty %}
+
+        <div class="no-skills">
+            <h2>No skills found!</h2>
+            <p>Try another search or be the first to add a skill.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

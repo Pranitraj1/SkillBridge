@@ -1,0 +1,244 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ project.title }} | SkillBridge{% endblock %}
+
+{% block content %}
+
+<div class="project-detail-page">
+
+    <!-- Project Header -->
+    <section class="detail-hero">
+        <div class="detail-hero-content">
+
+            <span class="detail-category">
+                {{ project.category }}
+            </span>
+
+            <h1>{{ project.title }}</h1>
+
+            <p class="detail-subtitle">
+                A collaborative opportunity to learn, build and grow together.
+            </p>
+
+            <div class="detail-meta">
+                <span>👤 {{ project.user.username }}</span>
+                <span>👥 {{ current_team_size }}/{{ project.team_size }} Members</span>
+                <span>📅 {{ project.created_at|date:"M d, Y" }}</span>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- Main Content -->
+    <div class="detail-layout">
+
+        <div class="detail-main">
+
+            <!-- Description -->
+            <section class="detail-card">
+
+                <div class="detail-section-heading">
+                    <h2>About this Project</h2>
+                    <span class="project-status">
+                        {{ project.get_status_display }}
+                    </span>
+                </div>
+
+                <p class="detail-description">
+                    {{ project.description|linebreaksbr }}
+                </p>
+
+            </section>
+
+
+            <!-- Required Skills -->
+            <section class="detail-card">
+
+                <h2>Required Skills</h2>
+
+                <div class="required-skills">
+                    {% for skill in project.required_skills.split %}
+                        <span>{{ skill }}</span>
+                    {% empty %}
+                        <span>No specific skills listed.</span>
+                    {% endfor %}
+                </div>
+
+            </section>
+
+
+            <!-- Team Members -->
+            <section class="detail-card">
+
+                <div class="detail-section-heading">
+                    <h2>Project Team</h2>
+
+                    <span class="team-count">
+                        {{ current_team_size }} / {{ project.team_size }}
+                    </span>
+                </div>
+
+                <div class="team-member">
+    <div class="member-avatar">
+        {{ project.user.username|first|upper }}
+    </div>
+
+    <div>
+        <strong>{{ project.user.username }}</strong>
+        <p>Project Owner</p>
+
+        {% if user.is_authenticated and user != project.user %}
+            <a href="{% url 'submit_project_review' project.id project.user.id %}">
+                Write a Review
+            </a>
+        {% endif %}
+    </div>
+</div>
+{% for member in team_members %}
+
+    <div class="team-member">
+
+        <div class="member-avatar">
+            {{ member.username|first|upper }}
+        </div>
+
+        <div>
+            <strong>{{ member.username }}</strong>
+            <p>Team Member</p>
+
+            {% if user.is_authenticated and user != member %}
+                <a href="{% url 'submit_project_review' project.id member.id %}">
+                    Write a Review
+                </a>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+{% endfor %}
+                </div>
+
+                <div class="available-slots">
+                    {{ available_slots }} team slot{{ available_slots|pluralize }} available
+                </div>
+
+            </section>
+
+        </div>
+
+
+        <!-- Sidebar -->
+        <aside class="detail-sidebar">
+
+            <!-- Save Project -->
+            <section class="detail-action-card">
+
+                <h3>Interested in this project?</h3>
+
+                <p>
+                    Save this opportunity or connect with the project owner.
+                </p>
+
+                {% if user.is_authenticated %}
+
+                    <form method="POST"
+                          action="{% url 'toggle_project_bookmark' project.id %}">
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                               name="next"
+                               value="{{ request.path }}">
+
+                        <button type="submit" class="save-project-btn">
+                            {% if is_bookmarked %}
+                                🔖 Remove Saved Project
+                            {% else %}
+                                ♡ Save Project
+                            {% endif %}
+                        </button>
+
+                    </form>
+
+                    {% if user != project.user %}
+
+                        <a href="{% url 'direct_message' project.user.id %}"
+                           class="message-owner-btn">
+                            Message Project Owner
+                        </a>
+
+                        {% if not has_requested and project.status == 'OPEN' and available_slots > 0 %}
+
+                            <a href="{% url 'request_to_join' project.id %}"
+                               class="join-project-btn">
+                                Request to Join →
+                            </a>
+
+                        {% elif has_requested %}
+
+                            <p class="request-status">
+                                ✓ You have already requested to join.
+                            </p>
+
+                        {% elif available_slots == 0 %}
+
+                            <p class="request-status">
+                                This project team is currently full.
+                            </p>
+
+                        {% else %}
+
+                            <p class="request-status">
+                                This project is not currently accepting members.
+                            </p>
+
+                        {% endif %}
+
+                    {% endif %}
+
+                {% else %}
+
+                    <a href="{% url 'login' %}" class="join-project-btn">
+                        Login to Save or Join
+                    </a>
+
+                {% endif %}
+
+            </section>
+
+
+            <!-- Project Owner Actions -->
+            {% if user == project.user %}
+
+                <section class="detail-action-card owner-actions">
+
+                    <h3>Manage Project</h3>
+
+                    <a href="{% url 'edit_project' project.id %}"
+                       class="edit-project-btn">
+                        Edit Project
+                    </a>
+
+                    <a href="{% url 'delete_project' project.id %}"
+                       class="delete-project-btn">
+                        Delete Project
+                    </a>
+
+                    <a href="{% url 'received_requests' %}"
+                       class="manage-requests-btn">
+                        Manage Join Requests
+                    </a>
+
+                </section>
+
+            {% endif %}
+
+        </aside>
+
+    </div>
+
+</div>
+
+{% endblock %}

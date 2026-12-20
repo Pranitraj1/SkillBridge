@@ -1,0 +1,97 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Notifications | SkillBridge{% endblock %}
+
+{% block content %}
+
+<div class="notification-container">
+
+    <div class="notification-header">
+        <div>
+            <h1>Notifications</h1>
+            <p>Stay updated with your collaboration activities.</p>
+        </div>
+
+        <div class="notification-count">
+            {{ unread_count }} Unread
+        </div>
+    </div>
+
+    <div class="notification-list">
+
+        {% for notification in notifications %}
+
+            <div class="notification-item
+                {% if not notification.is_read %}unread{% endif %}">
+
+                <div class="notification-icon">
+                    {% if notification.is_read %}
+                        ✓
+                    {% else %}
+                        ●
+                    {% endif %}
+                </div>
+
+                <div class="notification-content">
+
+                    <h3>
+                        {% if notification.sender %}
+                            {{ notification.sender.username }}
+                        {% else %}
+                            SkillBridge
+                        {% endif %}
+                    </h3>
+
+                    <p>{{ notification.message }}</p>
+
+                    <small>
+                        {{ notification.created_at|date:"d M Y, h:i A" }}
+                    </small>
+
+                    <div class="notification-actions">
+
+                        {% if not notification.is_read %}
+
+                            <form method="POST"
+                                  action="{% url 'mark_notification_read' notification.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="mark-read-btn">
+                                    Mark as Read
+                                </button>
+                            </form>
+
+                        {% elif notification.project %}
+
+                            <a href="{% url 'project_detail' notification.project.id %}">
+                                View Project
+                            </a>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                {% if not notification.is_read %}
+                    <span class="unread-dot"></span>
+                {% endif %}
+
+            </div>
+
+        {% empty %}
+
+            <div class="notification-empty">
+                <div class="empty-icon">🔔</div>
+                <h2>You're all caught up!</h2>
+                <p>You don't have any notifications yet.</p>
+                <a href="{% url 'project_list' %}">Explore Projects</a>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

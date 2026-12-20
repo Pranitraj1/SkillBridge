@@ -1,0 +1,115 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="smart-match-page">
+
+    <section class="match-hero">
+        <div>
+            <span class="match-eyebrow">INTELLIGENT PROJECT DISCOVERY</span>
+            <h1>Find Projects That Match Your Skills</h1>
+            <p>
+                Discover collaboration opportunities based on the skills
+                you offer on SkillBridge.
+            </p>
+        </div>
+        <div class="match-hero-icon">✦</div>
+    </section>
+
+    <section class="your-skills-panel">
+        <div>
+            <h2>Your Skill Profile</h2>
+            <p>These skills are used to calculate your project matches.</p>
+        </div>
+
+        <div class="your-skills-list">
+            {% for skill in offered_skills %}
+                <span class="your-skill-tag">{{ skill.title }}</span>
+            {% empty %}
+                <p>You haven't added any offered skills yet.</p>
+            {% endfor %}
+        </div>
+
+        {% if not offered_skills %}
+            <a href="/skills/add/" class="match-add-skill">
+                Add Your Skills
+            </a>
+        {% endif %}
+    </section>
+
+    <div class="match-results-heading">
+        <div>
+            <h2>Recommended For You</h2>
+            <p>Projects ranked by how closely they match your skills.</p>
+        </div>
+        <span class="match-count">
+            {{ recommendations|length }} Matches
+        </span>
+    </div>
+
+    <div class="match-project-grid">
+        {% for item in recommendations %}
+            <article class="match-project-card">
+
+                <div class="match-card-top">
+                    <span class="match-category">{{ item.project.category }}</span>
+                    <span class="match-score">
+                        {{ item.match_percentage }}% Match
+                    </span>
+                </div>
+
+                <h3>{{ item.project.title }}</h3>
+
+                <p class="match-description">
+                    {{ item.project.description|truncatewords:24 }}
+                </p>
+
+                <div class="match-progress-track">
+                    <div class="match-progress-fill"
+                         style="width: {{ item.match_percentage }}%;">
+                    </div>
+                </div>
+
+                <div class="match-score-details">
+                    {{ item.matched_count }} of {{ item.required_count }}
+                    required skills matched
+                </div>
+
+                <h4>Skills You Match</h4>
+
+                <div class="matched-skill-list">
+                    {% for skill in item.matched_skills %}
+                        <span>✓ {{ skill }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="match-project-footer">
+                    <div class="match-owner">
+                        <span>Created by</span>
+                        <strong>{{ item.project.user.username }}</strong>
+                    </div>
+
+                    <a href="{% url 'project_detail' item.project.id %}"
+                       class="match-view-button">
+                        View Project →
+                    </a>
+                </div>
+
+            </article>
+        {% empty %}
+            <div class="match-empty-state">
+                <div class="match-empty-icon">✦</div>
+                <h3>No matching projects found yet</h3>
+                <p>
+                    Add more skills to your profile or check again when
+                    students publish new projects.
+                </p>
+                <a href="/skills/add/" class="match-view-button">
+                    Add Skills
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

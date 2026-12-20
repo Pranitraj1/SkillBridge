@@ -1,0 +1,146 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Dashboard | SkillBridge{% endblock %}
+
+{% block content %}
+<div class="sb-dashboard">
+
+    <section class="sb-dashboard-hero">
+        <div>
+            <span class="sb-eyebrow">STUDENT WORKSPACE</span>
+            <h1>Welcome back, {{ request.user.username }}! 👋</h1>
+            <p>Track your projects, manage collaborations and keep building.</p>
+        </div>
+        <a href="{% url 'discover_projects' %}" class="sb-primary-btn">
+            Explore Projects →
+        </a>
+    </section>
+
+    <section class="sb-stats-grid">
+        <div class="sb-stat-card">
+            <span class="sb-stat-icon">🚀</span>
+            <p>Created Projects</p>
+            <h2>{{ created_projects|length }}</h2>
+        </div>
+        <div class="sb-stat-card">
+            <span class="sb-stat-icon">🤝</span>
+            <p>Joined Projects</p>
+            <h2>{{ joined_projects|length }}</h2>
+        </div>
+        <div class="sb-stat-card">
+            <span class="sb-stat-icon">📨</span>
+            <p>Sent Requests</p>
+            <h2>{{ sent_requests|length }}</h2>
+        </div>
+    </section>
+
+    <section class="sb-dashboard-section">
+        <div class="sb-section-heading">
+            <div>
+                <h2>My Projects</h2>
+                <p>Projects you have created.</p>
+            </div>
+            <a href="{% url 'discover_projects' %}">Explore all →</a>
+        </div>
+
+        <div class="sb-project-grid">
+            {% for project in created_projects %}
+            <article class="sb-project-card">
+                <span class="sb-project-status">{{ project.get_status_display }}</span>
+                <h3>{{ project.title }}</h3>
+                <p>{{ project.description|truncatewords:22 }}</p>
+                <div class="sb-project-meta">
+                    <span>📁 {{ project.category }}</span>
+                    <span>👥 {{ project.members.count }} members</span>
+                </div>
+                <a href="{% url 'project_detail' project.id %}" class="sb-card-link">
+                    View Project →
+                </a>
+            </article>
+            {% empty %}
+            <div class="sb-empty-state">
+                <span>🚀</span>
+                <h3>Your project journey starts here</h3>
+                <p>You haven't created a project yet.</p>
+                <a href="{% url 'create_project' %}" class="sb-primary-btn">
+                    Create Your First Project
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="sb-dashboard-section">
+        <div class="sb-section-heading">
+            <div>
+                <h2>Joined Projects</h2>
+                <p>Projects where you are a team member.</p>
+            </div>
+        </div>
+
+        <div class="sb-project-grid">
+            {% for project in joined_projects %}
+            <article class="sb-project-card">
+                <span class="sb-project-status">{{ project.get_status_display }}</span>
+                <h3>{{ project.title }}</h3>
+                <p>{{ project.description|truncatewords:22 }}</p>
+                <div class="sb-project-meta">
+                    <span>👤 {{ project.user.username }}</span>
+                    <span>📁 {{ project.category }}</span>
+                </div>
+                <a href="{% url 'project_detail' project.id %}" class="sb-card-link">
+                    View Project →
+                </a>
+            </article>
+            {% empty %}
+            <div class="sb-empty-state sb-empty-compact">
+                <span>🤝</span>
+                <h3>No joined projects yet</h3>
+                <p>Find a project and become part of a team.</p>
+                <a href="{% url 'discover_projects' %}" class="sb-primary-btn">
+                    Find Collaborations
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="sb-dashboard-section">
+        <div class="sb-section-heading">
+            <div>
+                <h2>My Collaboration Requests</h2>
+                <p>Track the requests you have sent.</p>
+            </div>
+            <a href="{% url 'received_requests' %}">Manage requests →</a>
+        </div>
+
+        <div class="sb-request-list">
+            {% for collaboration_request in sent_requests %}
+            <div class="sb-request-card">
+                <div>
+                    <h3>{{ collaboration_request.project.title }}</h3>
+                    <p>Project owner: {{ collaboration_request.project.user.username }}</p>
+                    <p>{{ collaboration_request.message|truncatewords:18 }}</p>
+                </div>
+                <div class="sb-request-actions">
+                    <span class="sb-request-status sb-status-{{ collaboration_request.status|lower }}">
+                        {{ collaboration_request.get_status_display }}
+                    </span>
+                    <a href="{% url 'project_detail' collaboration_request.project.id %}">
+                        View →
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="sb-empty-state sb-empty-compact">
+                <span>📨</span>
+                <h3>No collaboration requests</h3>
+                <p>Send a request to join a project you're interested in.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+</div>
+{% endblock %}
